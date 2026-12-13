@@ -1,9 +1,9 @@
 use super::board_resources::DriveResources;
 use super::motor::Motor;
-use esp_idf_hal::gpio::{Output, PinDriver};
-use esp_idf_hal::ledc::{config::TimerConfig, LedcTimerDriver};
 use crate::components::motor::MotorPower;
 use crate::config::{PWM_FREQUENCY, PWM_RESOLUTION};
+use esp_idf_hal::gpio::{Output, PinDriver};
+use esp_idf_hal::ledc::{config::TimerConfig, LedcTimerDriver};
 
 pub struct DriveTrain {
     left_motor: Motor,
@@ -13,7 +13,9 @@ pub struct DriveTrain {
 
 impl DriveTrain {
     pub fn new(drive_resources: DriveResources) -> Self {
-        let timer_config = TimerConfig::new().frequency(PWM_FREQUENCY).resolution(PWM_RESOLUTION);
+        let timer_config = TimerConfig::new()
+            .frequency(PWM_FREQUENCY)
+            .resolution(PWM_RESOLUTION);
         let pwm_timer = LedcTimerDriver::new(drive_resources.pwm_timer, &timer_config).unwrap();
         Self {
             left_motor: Motor::new(drive_resources.left_motor_resources, &pwm_timer),
@@ -31,7 +33,7 @@ impl DriveTrain {
         Self::stop(self);
         self.stby_driver.set_low().unwrap();
     }
-    
+
     pub fn stop(&mut self) {
         self.left_motor.stop();
         self.right_motor.stop();
@@ -44,5 +46,4 @@ impl DriveTrain {
         self.left_motor.run(left_motor_power);
         self.right_motor.run(right_motor_power);
     }
-
 }

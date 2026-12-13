@@ -1,11 +1,11 @@
 mod components;
 mod config;
 
+use components::board_resources::BoardResources;
+use components::drive_train::DriveTrain;
+use components::imu::Imu;
 use esp_idf_hal::delay::FreeRtos;
 use esp_idf_hal::peripherals::Peripherals;
-use components::board_resources::BoardResources;
-use components::imu::Imu;
-use components::drive_train::DriveTrain;
 
 use crate::components::motor::MotorPower;
 
@@ -21,7 +21,6 @@ fn main() {
     imu.activate();
 
     let mut drive_train = DriveTrain::new(board_resources.drive_resources);
-
 
     let duty: f32 = 0.47 as f32;
     drive_train.activate();

@@ -1,7 +1,4 @@
-use esp_idf_hal::{units::Hertz,
-ledc::Resolution,
-delay::TickType};
-
+use esp_idf_hal::{delay::TickType, ledc::Resolution, units::Hertz};
 
 /* Motor */
 pub const PWM_FREQUENCY: Hertz = Hertz(2_000);
@@ -13,4 +10,4 @@ pub const IMU_I2C_FREQUENCY: Hertz = Hertz(400_000);
 
 /* Encoder */
 pub const ENCODER_GLITCH_FILTER_NS: u64 = 1_000;
-pub const ENCODER_COUNTS_PER_REV: i32 = 1;  // todo measure empirically
+pub const ENCODER_COUNTS_PER_REV: i32 = 1; // todo measure empirically

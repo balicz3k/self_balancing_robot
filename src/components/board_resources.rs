@@ -78,7 +78,16 @@ impl BoardResources {
                 scl_pin: pins.gpio21.into(),
                 i2c_controller: peripherals.i2c1.into(),
             },
-            wheel_tracker_resources: WheelTrackerResources { left_encoder_resources: EncoderResources { pin_a: pins.gpio10.into(), pin_b: pins.gpio11.into() }, right_encoder_resources: EncoderResources { pin_a: pins.gpio12.into(), pin_b: pins.gpio13.into() }}
+            wheel_tracker_resources: WheelTrackerResources {
+                left_encoder_resources: EncoderResources {
+                    pin_a: pins.gpio10.into(),
+                    pin_b: pins.gpio11.into(),
+                },
+                right_encoder_resources: EncoderResources {
+                    pin_a: pins.gpio12.into(),
+                    pin_b: pins.gpio13.into(),
+                },
+            },
         }
     }
 }

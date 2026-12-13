@@ -1,14 +1,16 @@
 use super::board_resources::MotorResources;
-use esp_idf_hal::ledc::{LedcChannel, LedcDriver, LedcTimerDriver, LowSpeed};
 use esp_idf_hal::gpio::{Output, PinDriver};
+use esp_idf_hal::ledc::{LedcChannel, LedcDriver, LedcTimerDriver, LowSpeed};
 
-pub struct MotorPower{
+pub struct MotorPower {
     val: f32,
 }
 
 impl MotorPower {
     pub fn new(power: f32) -> Self {
-        Self{val:power.clamp(-1.0, 1.0)}
+        Self {
+            val: power.clamp(-1.0, 1.0),
+        }
     }
 }
 
@@ -20,17 +22,14 @@ pub struct Motor {
 }
 
 impl Motor {
-    pub fn new<
-        Channel: LedcChannel<SpeedMode = LowSpeed> + 'static,
-    >(
+    pub fn new<Channel: LedcChannel<SpeedMode = LowSpeed> + 'static>(
         motor_resources: MotorResources<Channel>,
         timer: &LedcTimerDriver<'static, LowSpeed>,
     ) -> Self {
         let forward_driver = PinDriver::output(motor_resources.forward_pin).unwrap();
         let backward_driver = PinDriver::output(motor_resources.backward_pin).unwrap();
-        let pwm_driver = LedcDriver::new(motor_resources.pwm_channel,
-            timer,
-            motor_resources.pwm_pin).unwrap();
+        let pwm_driver =
+            LedcDriver::new(motor_resources.pwm_channel, timer, motor_resources.pwm_pin).unwrap();
         let max_motor_duty = pwm_driver.get_max_duty();
 
         let mut motor = Self {
@@ -57,7 +56,7 @@ impl Motor {
     }
 
     fn run_forward(&mut self, duty: u32) {
-        let duty = duty.min(self.max_motor_duty); 
+        let duty = duty.min(self.max_motor_duty);
         self.backward_driver.set_low().unwrap();
         self.forward_driver.set_high().unwrap();
         self.pwm_driver.set_duty(duty).unwrap();

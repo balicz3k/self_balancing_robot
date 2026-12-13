@@ -1,11 +1,11 @@
-use std::time::Duration;
+use super::board_resources::EncoderResources;
+use crate::config::ENCODER_GLITCH_FILTER_NS;
 use esp_idf_hal::gpio::{AnyInputPin, Pin};
 use esp_idf_hal::pcnt::{
     config::{ChannelEdgeAction, ChannelLevelAction, GlitchFilterConfig, UnitConfig},
     PcntUnitDriver,
 };
-use super::board_resources::EncoderResources;
-use crate::config::ENCODER_GLITCH_FILTER_NS;
+use std::time::Duration;
 
 const ENC_LIMIT: i32 = i16::MAX as i32;
 
@@ -23,14 +23,17 @@ impl Encoder {
             high_limit: ENC_LIMIT,
             accum_count: true,
             ..Default::default()
-        }).unwrap();
+        })
+        .unwrap();
 
         unit.set_glitch_filter(Some(&GlitchFilterConfig {
             max_glitch: Duration::from_nanos(ENCODER_GLITCH_FILTER_NS),
             ..Default::default()
-        })).unwrap();
+        }))
+        .unwrap();
 
-        let (pin_a_dup, pin_b_dup) = unsafe { (AnyInputPin::steal(pin_a_num), AnyInputPin::steal(pin_b_num)) };
+        let (pin_a_dup, pin_b_dup) =
+            unsafe { (AnyInputPin::steal(pin_a_num), AnyInputPin::steal(pin_b_num)) };
 
         unit.add_channel(Some(pin_a), Some(pin_b), &Default::default())
             .unwrap()
@@ -47,10 +50,13 @@ impl Encoder {
             .unwrap();
 
         unit.enable().unwrap();
-        unit.add_watch_points_and_clear([-ENC_LIMIT, ENC_LIMIT]).unwrap();
+        unit.add_watch_points_and_clear([-ENC_LIMIT, ENC_LIMIT])
+            .unwrap();
         unit.start().unwrap();
 
-        Self { pcnt_unit_driver: unit }
+        Self {
+            pcnt_unit_driver: unit,
+        }
     }
 
     pub fn get_count(&self) -> i32 {
