@@ -34,8 +34,8 @@ pub struct EncoderResources {
 }
 
 pub struct WheelTrackerResources {
-    left_encoder_resources: EncoderResources,
-    right_encoder_resources: EncoderResources,
+    pub left_encoder_resources: EncoderResources,
+    pub right_encoder_resources: EncoderResources,
 }
 
 pub struct BoardResources {
