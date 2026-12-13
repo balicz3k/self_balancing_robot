@@ -1,15 +1,10 @@
-use super::board_resources::I2cBusResources;
-use esp_idf_hal::{
-    delay::TickType,
-    i2c::{I2cConfig, I2cDriver},
-    units::Hertz,
-};
+use crate::components::board_resources::ImuResources;
+use crate::config::{IMU_I2C_FREQUENCY, IMU_I2C_TIMEOUT};
+use esp_idf_hal::i2c::{I2cConfig, I2cDriver};
 
 const DEVICE_ADDRESS: u8 = 0x68;
-const I2C_TIMEOUT: u32 = TickType::new_millis(50).ticks();
-const BAUDRATE: Hertz = Hertz(400_000);
 const REG_PWR_MGMT_1: u8 = 0x6B;
-const PWR_MGMT_1_CLK_PLL_X: u8 = 0x01;
+const PWR_MGMT_1_USE_GYRO_CLK: u8 = 0x01;
 const REG_ACCEL_XOUT_H: u8 = 0x3B;
 pub const IMU_DATA_LEN: usize = 14;
 
@@ -42,12 +37,12 @@ pub struct Imu<'d> {
 }
 
 impl<'d> Imu<'d> {
-    pub fn new(i2c_bus_resources: I2cBusResources) -> Self {
-        let i2c_config = I2cConfig::new().baudrate(BAUDRATE);
+    pub fn new(imu_resources: ImuResources) -> Self {
+        let i2c_config = I2cConfig::new().baudrate(IMU_I2C_FREQUENCY);
         let i2c_driver = I2cDriver::new(
-            i2c_bus_resources.i2c_controller,
-            i2c_bus_resources.sda_pin,
-            i2c_bus_resources.scl_pin,
+            imu_resources.i2c.i2c_controller,
+            imu_resources.i2c.sda_pin,
+            imu_resources.i2c.scl_pin,
             &i2c_config,
         )
         .unwrap();
@@ -58,8 +53,8 @@ impl<'d> Imu<'d> {
         self.i2c_driver
             .write(
                 DEVICE_ADDRESS,
-                &[REG_PWR_MGMT_1, PWR_MGMT_1_CLK_PLL_X],
-                I2C_TIMEOUT,
+                &[REG_PWR_MGMT_1, PWR_MGMT_1_USE_GYRO_CLK],
+                IMU_I2C_TIMEOUT,
             )
             .unwrap();
     }
@@ -71,7 +66,7 @@ impl<'d> Imu<'d> {
                 DEVICE_ADDRESS,
                 &[REG_ACCEL_XOUT_H],
                 &mut buffer,
-                I2C_TIMEOUT,
+                IMU_I2C_TIMEOUT,
             )
             .unwrap();
         buffer.into()
