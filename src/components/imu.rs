@@ -1,6 +1,7 @@
 use crate::components::board_resources::ImuResources;
 use crate::config::{IMU_I2C_FREQUENCY, IMU_I2C_TIMEOUT};
 use esp_idf_hal::i2c::{I2cConfig, I2cDriver};
+use robot_core::types::{AxisData, ImuData};
 
 const DEVICE_ADDRESS: u8 = 0x68;
 const REG_PWR_MGMT_1: u8 = 0x6B;
@@ -8,27 +9,26 @@ const PWR_MGMT_1_USE_GYRO_CLK: u8 = 0x01;
 const REG_ACCEL_XOUT_H: u8 = 0x3B;
 pub const IMU_DATA_LEN: usize = 14;
 
-#[derive(Debug)]
-pub struct ImuData {
-    pub ax: i16,
-    pub ay: i16,
-    pub az: i16,
-    pub gx: i16,
-    pub gy: i16,
-    pub gz: i16,
-}
+const ACCEL_LSB_PER_G: f32 = 16384.0;
+const GYRO_LSB_PER_DEG_S: f32 = 131.0;
+const STANDARD_GRAVITY: f32 = 9.80665;
 
-impl From<[u8; IMU_DATA_LEN]> for ImuData {
-    fn from(b: [u8; IMU_DATA_LEN]) -> Self {
-        let word = |i: usize| i16::from_be_bytes([b[i], b[i + 1]]);
-        Self {
-            ax: word(0),
-            ay: word(2),
-            az: word(4),
-            gx: word(8),
-            gy: word(10),
-            gz: word(12),
-        }
+const ACCEL_TO_MS2: f32 = STANDARD_GRAVITY / ACCEL_LSB_PER_G;
+const GYRO_TO_RAD_S: f32 = std::f32::consts::PI / 180.0 / GYRO_LSB_PER_DEG_S;
+
+fn parse(b: [u8; IMU_DATA_LEN]) -> ImuData {
+    let word = |i: usize| i16::from_be_bytes([b[i], b[i + 1]]);
+    ImuData {
+        accelerator: AxisData {
+            x: word(0) as f32 * ACCEL_TO_MS2,
+            y: word(2) as f32 * ACCEL_TO_MS2,
+            z: word(4) as f32 * ACCEL_TO_MS2,
+        },
+        gyroscope: AxisData {
+            x: word(8) as f32 * GYRO_TO_RAD_S,
+            y: word(10) as f32 * GYRO_TO_RAD_S,
+            z: word(12) as f32 * GYRO_TO_RAD_S,
+        },
     }
 }
 
@@ -69,6 +69,6 @@ impl<'d> Imu<'d> {
                 IMU_I2C_TIMEOUT,
             )
             .unwrap();
-        buffer.into()
+        parse(buffer)
     }
 }

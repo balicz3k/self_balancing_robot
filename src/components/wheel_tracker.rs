@@ -1,20 +1,9 @@
 use super::board_resources::WheelTrackerResources;
 use super::encoder::Encoder;
 use crate::config::ENCODER_COUNTS_PER_REV;
+use robot_core::types::{WheelState, WheelsState};
 use std::f32::consts::TAU;
 use std::time::Duration;
-
-#[derive(Default, Clone, Copy)]
-pub struct WheelState {
-    pub position: f32,
-    pub velocity: f32,
-}
-
-#[derive(Default, Clone, Copy)]
-pub struct WheelsState {
-    pub left: WheelState,
-    pub right: WheelState,
-}
 
 pub struct WheelTracker {
     left_encoder: Encoder,

@@ -1,9 +1,9 @@
 use super::board_resources::DriveResources;
 use super::motor::Motor;
-use crate::components::motor::MotorPower;
 use crate::config::{PWM_FREQUENCY, PWM_RESOLUTION};
 use esp_idf_hal::gpio::{Output, PinDriver};
 use esp_idf_hal::ledc::{config::TimerConfig, LedcTimerDriver};
+use robot_core::types::MotorPower;
 
 pub struct DriveTrain {
     left_motor: Motor,

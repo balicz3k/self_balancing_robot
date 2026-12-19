@@ -1,18 +1,7 @@
 use super::board_resources::MotorResources;
 use esp_idf_hal::gpio::{Output, PinDriver};
 use esp_idf_hal::ledc::{LedcChannel, LedcDriver, LedcTimerDriver, LowSpeed};
-
-pub struct MotorPower {
-    val: f32,
-}
-
-impl MotorPower {
-    pub fn new(power: f32) -> Self {
-        Self {
-            val: power.clamp(-1.0, 1.0),
-        }
-    }
-}
+use robot_core::types::MotorPower;
 
 pub struct Motor {
     forward_driver: PinDriver<'static, Output>,

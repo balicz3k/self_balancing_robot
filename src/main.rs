@@ -7,7 +7,7 @@ use components::imu::Imu;
 use esp_idf_hal::delay::FreeRtos;
 use esp_idf_hal::peripherals::Peripherals;
 
-use crate::components::motor::MotorPower;
+use robot_core::types::MotorPower;
 
 fn main() {
     esp_idf_svc::sys::link_patches();
