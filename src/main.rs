@@ -8,6 +8,7 @@ use esp_idf_hal::delay::FreeRtos;
 use esp_idf_hal::peripherals::Peripherals;
 
 use robot_core::types::MotorPower;
+use crate::components::battery::{self, Battery};
 
 fn main() {
     esp_idf_svc::sys::link_patches();
@@ -15,6 +16,7 @@ fn main() {
 
     let peripherals = Peripherals::take().unwrap();
     let board_resources = BoardResources::new(peripherals);
+    let mut battery = Battery::new(board_resources.battery_resources);
 
     let mut imu = Imu::new(board_resources.imu_resources);
 
@@ -29,5 +31,7 @@ fn main() {
         drive_train.run(MotorPower::new(duty), MotorPower::new(duty));
         log::info!("both motors run forward with speed: {}", duty);
         FreeRtos::delay_ms(1000);
+
+        println!("battery voltage: {}", battery.get_voltage().unwrap());
     }
 }

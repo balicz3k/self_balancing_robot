@@ -1,4 +1,5 @@
-use esp_idf_hal::gpio::{AnyIOPin, AnyInputPin, AnyOutputPin};
+use esp_idf_hal::adc::ADC1;
+use esp_idf_hal::gpio::{AnyIOPin, AnyInputPin, AnyOutputPin, Gpio1};
 use esp_idf_hal::i2c::{I2C0, I2C1};
 use esp_idf_hal::ledc::{CHANNEL0, CHANNEL1, TIMER0};
 use esp_idf_hal::peripherals::Peripherals;
@@ -33,6 +34,11 @@ pub struct EncoderResources {
     pub pin_b: AnyInputPin<'static>,
 }
 
+pub struct BatteryResources {
+    pub adc: ADC1<'static>,
+    pub pin: Gpio1<'static>,
+}
+
 pub struct WheelTrackerResources {
     pub left_encoder_resources: EncoderResources,
     pub right_encoder_resources: EncoderResources,
@@ -43,6 +49,7 @@ pub struct BoardResources {
     pub imu_resources: ImuResources,
     pub _oled_i2c: I2cBusResources<I2C1<'static>>, // todo implement oled features
     pub wheel_tracker_resources: WheelTrackerResources,
+    pub battery_resources: BatteryResources,
 }
 
 impl BoardResources {
@@ -87,6 +94,10 @@ impl BoardResources {
                     pin_a: pins.gpio12.into(),
                     pin_b: pins.gpio13.into(),
                 },
+            },
+            battery_resources: BatteryResources {
+                pin: pins.gpio1,
+                adc: peripherals.adc1,
             },
         }
     }
