@@ -29,6 +29,10 @@ pub struct ImuResources {
     pub _int_pin: AnyInputPin<'static>, //todo implement after hardware preparation
 }
 
+pub struct DisplayResources {
+    pub i2c: I2cBusResources<I2C1<'static>>,
+}
+
 pub struct EncoderResources {
     pub pin_a: AnyInputPin<'static>,
     pub pin_b: AnyInputPin<'static>,
@@ -47,7 +51,7 @@ pub struct WheelTrackerResources {
 pub struct BoardResources {
     pub drive_resources: DriveResources,
     pub imu_resources: ImuResources,
-    pub _oled_i2c: I2cBusResources<I2C1<'static>>, // todo implement oled features
+    pub display_resources: DisplayResources,
     pub wheel_tracker_resources: WheelTrackerResources,
     pub battery_resources: BatteryResources,
 }
@@ -80,10 +84,12 @@ impl BoardResources {
                 },
                 _int_pin: pins.gpio14.into(),
             },
-            _oled_i2c: I2cBusResources {
+            display_resources: DisplayResources {
+                i2c: I2cBusResources {
                 sda_pin: pins.gpio18.into(),
                 scl_pin: pins.gpio21.into(),
                 i2c_controller: peripherals.i2c1.into(),
+                }
             },
             wheel_tracker_resources: WheelTrackerResources {
                 left_encoder_resources: EncoderResources {

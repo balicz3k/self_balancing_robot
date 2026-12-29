@@ -202,7 +202,7 @@ fn find_screen(bus: &mut I2cBusResources<I2C1<'static>>, swapped: bool) -> Optio
     let (sda, scl) = unsafe { (bus.sda_pin.reborrow(), bus.scl_pin.reborrow()) };
     let (sda, scl) = if swapped { (scl, sda) } else { (sda, scl) };
     let controller = unsafe { bus.i2c_controller.reborrow() };
-    let mut i2c = I2cDriver::new(controller, sda, scl, &config).ok()?;
+    let mut i2c: I2cDriver<'_> = I2cDriver::new(controller, sda, scl, &config).ok()?;
     // 0xE3 is "do nothing"
     [0x3C, 0x3D]
         .into_iter()

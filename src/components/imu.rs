@@ -32,11 +32,11 @@ fn parse(b: [u8; IMU_DATA_LEN]) -> ImuData {
     }
 }
 
-pub struct Imu<'d> {
-    i2c_driver: I2cDriver<'d>,
+pub struct Imu {
+    i2c_driver: I2cDriver<'static>,
 }
 
-impl<'d> Imu<'d> {
+impl Imu {
     pub fn new(imu_resources: ImuResources) -> Self {
         let i2c_config = I2cConfig::new().baudrate(IMU_I2C_FREQUENCY);
         let i2c_driver = I2cDriver::new(
