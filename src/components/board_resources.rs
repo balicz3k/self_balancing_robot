@@ -26,7 +26,7 @@ pub struct I2cBusResources<I2C> {
 
 pub struct ImuResources {
     pub i2c: I2cBusResources<I2C0<'static>>,
-    pub _int_pin: AnyInputPin<'static>, //todo implement after hardware preparation
+    pub int_pin: AnyInputPin<'static>,
 }
 
 pub struct DisplayResources {
@@ -82,14 +82,14 @@ impl BoardResources {
                     scl_pin: pins.gpio8.into(),
                     i2c_controller: peripherals.i2c0.into(),
                 },
-                _int_pin: pins.gpio14.into(),
+                int_pin: pins.gpio14.into(),
             },
             display_resources: DisplayResources {
                 i2c: I2cBusResources {
-                sda_pin: pins.gpio18.into(),
-                scl_pin: pins.gpio21.into(),
-                i2c_controller: peripherals.i2c1.into(),
-                }
+                    sda_pin: pins.gpio18.into(),
+                    scl_pin: pins.gpio21.into(),
+                    i2c_controller: peripherals.i2c1.into(),
+                },
             },
             wheel_tracker_resources: WheelTrackerResources {
                 left_encoder_resources: EncoderResources {
