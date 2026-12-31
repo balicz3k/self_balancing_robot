@@ -1,7 +1,7 @@
 use super::board_resources::MotorResources;
 use esp_idf_hal::gpio::{Output, PinDriver};
 use esp_idf_hal::ledc::{LedcChannel, LedcDriver, LedcTimerDriver, LowSpeed};
-use robot_core::types::MotorPower;
+use robot_core::types::MotorVoltage;
 
 pub struct Motor {
     forward_driver: PinDriver<'static, Output>,
@@ -31,13 +31,18 @@ impl Motor {
         motor
     }
 
-    pub fn run(&mut self, power: MotorPower) {
-        let duty = (power.val.abs() * self.max_motor_duty as f32) as u32;
+    pub fn run(&mut self, voltage: MotorVoltage, battery_voltage: f32) {
+        if battery_voltage <= 0.0 {
+            self.stop();
+            return;
+        }
+        let duty_fraction = (voltage.val.abs() / battery_voltage).min(1.0);
+        let duty = (duty_fraction * self.max_motor_duty as f32) as u32;
 
         // todo dynamic deadband based on battery percentage after measurements
-        if power.val > 0.0 {
+        if voltage.val > 0.0 {
             self.run_forward(duty);
-        } else if power.val < 0.0 {
+        } else if voltage.val < 0.0 {
             self.run_backward(duty);
         } else {
             self.stop();

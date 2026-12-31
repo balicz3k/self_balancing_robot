@@ -3,7 +3,7 @@ use super::motor::Motor;
 use crate::config::{PWM_FREQUENCY, PWM_RESOLUTION};
 use esp_idf_hal::gpio::{Output, PinDriver};
 use esp_idf_hal::ledc::{config::TimerConfig, LedcTimerDriver};
-use robot_core::types::MotorPower;
+use robot_core::types::DriveVoltage;
 
 pub struct DriveTrain {
     left_motor: Motor,
@@ -39,11 +39,11 @@ impl DriveTrain {
         self.right_motor.stop();
     }
 
-    pub fn run(&mut self, left_motor_power: MotorPower, right_motor_power: MotorPower) {
+    pub fn run(&mut self, drive_voltage: DriveVoltage, battery_voltage: f32) {
         if self.stby_driver.is_set_low() {
             return;
         }
-        self.left_motor.run(left_motor_power);
-        self.right_motor.run(right_motor_power);
+        self.left_motor.run(drive_voltage.left, battery_voltage);
+        self.right_motor.run(drive_voltage.right, battery_voltage);
     }
 }

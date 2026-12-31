@@ -1,18 +1,20 @@
-pub struct MotorPower {
+pub const MAX_MOTOR_VOLTAGE: f32 = 6.0;
+
+pub struct MotorVoltage {
     pub val: f32,
 }
 
-impl MotorPower {
-    pub fn new(power: f32) -> Self {
+impl MotorVoltage {
+    pub fn new(voltage: f32) -> Self {
         Self {
-            val: power.clamp(-1.0, 1.0),
+            val: voltage.clamp(-MAX_MOTOR_VOLTAGE, MAX_MOTOR_VOLTAGE),
         }
     }
 }
 
-pub struct DrivePower {
-    pub left: MotorPower,
-    pub right: MotorPower,
+pub struct DriveVoltage {
+    pub left: MotorVoltage,
+    pub right: MotorVoltage,
 }
 
 #[derive(Default, Clone, Copy)]
@@ -43,6 +45,6 @@ pub struct ImuData {
 pub struct RobotState {
     pub tilt_angle: f32,
     pub tilt_velocity: f32,
-    pub drive_power: DrivePower,
+    pub drive_voltage: DriveVoltage,
     pub last_wheels_state: WheelsState,
 }
